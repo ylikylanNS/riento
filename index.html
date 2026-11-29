@@ -228,8 +228,8 @@ async function run(fn) { try { return await fn(); } catch (e) { toast(e.message)
 const delivered = () => { const m = {}; S.deliveries.forEach(d => m[d.laatikko] = d); return m; };
 const boxName = b => b.nimi || (b.laatikoita > 1 ? b.laatikoita + ' postilaatikkoa' : 'Postilaatikko');
 const rientoa = n => n === 1 ? '1 Riento' : n + ' Rientoa';
-// tie = pisteen nimi ilman talonumeroa; ylläpitäjä voi yhdistää teitä yhdeksi riviksi
-const roadOf = b => (b.nimi || '').replace(/\s+\d+.*$/, '').trim() || 'Nimeämätön';
+// tie = Laatikot-välilehden alue-sarake (H); ylläpitäjä voi yhdistää teitä yhdeksi riviksi
+const roadOf = b => (b.alue || '').trim() || 'Nimeämätön';
 const groupOf = b => { const r = roadOf(b); return (S.groups && S.groups[r]) || r; };
 const fi = (a, b) => a.localeCompare(b, 'fi');
 const when = ms => new Date(ms).toLocaleString('fi-FI', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
