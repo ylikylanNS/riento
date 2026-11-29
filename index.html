@@ -7,23 +7,26 @@
 <title>Riento-jako</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@900&family=Roboto:wght@400;700&display=swap">
 <script>
 /* ===== ASETUS: liitä tähän Apps Script -verkkosovelluksen osoite (loppuu /exec) ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxx86GEb5H9esLqEW6XbwAMsNpmmZRzzxx2eKQCDP5EmZ7ZniqG1cw-808a5HXLpqOe/exec';
 </script>
 <style>
+/* Nuorisoseurojen ilme: sininen #0077a9 ja valkoinen, tehosteina viininpunainen ja okrankeltainen.
+   Otsikot Bitter Black, leipäteksti Roboto. Punaisen ja okran sävyt ovat arvioita: vaihda tarkat arvot tähän. */
 :root{
-  --spruce:#14342b; --paper:#f5f8f6; --card:#ffffff; --line:#d5ddd9; --muted:#5b6b65;
-  --todo:#d6402a; --done:#23865a; --post:#f2b705; --ink:#10201b;
+  --spruce:#0077a9; --paper:#f2f7fa; --card:#ffffff; --line:#d3dee5; --muted:#52636d;
+  --todo:#8c1d3a; --done:#0077a9; --post:#e0a526; --ink:#14242c; --tint:#fbf1d9;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+body{font-family:Roboto,system-ui,sans-serif;color:var(--ink);background:var(--paper);
   display:flex;flex-direction:column;font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+h1,h2,h3{font-family:Bitter,Georgia,serif;font-weight:900;letter-spacing:.01em}
 :focus-visible{outline:3px solid var(--post);outline-offset:2px}
 
 header{background:var(--spruce);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
@@ -34,7 +37,7 @@ header{background:var(--spruce);color:#fff;padding:calc(env(safe-area-inset-top,
 .progress{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:15px}
 .bar{flex:1;height:10px;background:rgba(255,255,255,.2);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--post);transition:width .4s}
-.info{background:#fff6d6;border-bottom:1px solid #ecd98f;padding:8px 14px;font-size:15px;white-space:pre-wrap}
+.info{background:var(--tint);border-bottom:1px solid #ecd9a8;padding:8px 14px;font-size:15px;white-space:pre-wrap}
 
 main{flex:1;position:relative;min-height:0}
 .view{position:absolute;inset:0;display:none;overflow:auto}
@@ -50,10 +53,10 @@ nav button[aria-selected=true]{color:var(--spruce);border-top-color:var(--post)}
 .pin{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);
   display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;background:var(--todo)}
 .pin.done{background:var(--done)}
-.pin.sel{outline:3px solid var(--spruce)}
+.pin.sel{outline:3px solid var(--ink);outline-offset:1px}
 .mapbtn{position:absolute;right:12px;bottom:18px;z-index:500;background:var(--card);border:1px solid var(--line);
   border-radius:10px;padding:10px 14px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.banner{position:absolute;left:12px;right:12px;top:12px;z-index:600;background:var(--spruce);color:#fff;border-radius:10px;
+.banner{position:absolute;left:12px;right:12px;top:12px;z-index:600;background:var(--ink);color:#fff;border-radius:10px;
   padding:10px 12px;display:none;align-items:center;gap:10px}
 .banner.on{display:flex}
 .banner span{flex:1}
@@ -86,11 +89,22 @@ h3{margin:22px 0 6px;font-size:19px}
 .item b{display:block}
 .item .grow{flex:1;min-width:0}
 
+.road{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+.roadhead{display:grid;grid-template-columns:minmax(0,1fr) 34% auto;gap:2px 12px;align-items:center;width:100%;background:none;border:0;padding:10px 12px;text-align:left}
+.roadhead .rname{font-weight:700}
+.roadhead .rname small{display:block;font-weight:400;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.rbar{height:12px;background:#e3ecf1;border-radius:6px;overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--spruce);border-radius:6px}
+.rbar.full i{background:var(--post)}
+.rpct{font-weight:700;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.roadbody{border-top:1px solid var(--line);padding:0 10px 10px;background:var(--paper)}
+.check{display:flex;gap:10px;align-items:center;font-weight:400;margin-top:8px;font-size:17px}
+.check input{width:22px;height:22px;flex:none;margin:0}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
 th{font-size:14px;color:var(--muted)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-tr.me td{background:#fff6d6;font-weight:700}
+tr.me td{background:var(--tint);font-weight:700}
 tr:last-child td{border-bottom:0}
 
 dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,440px);max-height:88vh;color:var(--ink)}
@@ -178,7 +192,7 @@ const store = {
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 };
 
-let S = { round:null, rounds:[], boxes:[], deliveries:[], totals:{}, openReports:0 };
+let S = { round:null, rounds:[], boxes:[], deliveries:[], totals:{}, openReports:0, groups:{} };
 let me = store.get('riento_nimi');
 let pin = '';
 let reports = null;
@@ -214,6 +228,10 @@ async function run(fn) { try { return await fn(); } catch (e) { toast(e.message)
 const delivered = () => { const m = {}; S.deliveries.forEach(d => m[d.laatikko] = d); return m; };
 const boxName = b => b.nimi || (b.laatikoita > 1 ? b.laatikoita + ' postilaatikkoa' : 'Postilaatikko');
 const rientoa = n => n === 1 ? '1 Riento' : n + ' Rientoa';
+// tie = pisteen nimi ilman talonumeroa; ylläpitäjä voi yhdistää teitä yhdeksi riviksi
+const roadOf = b => (b.nimi || '').replace(/\s+\d+.*$/, '').trim() || 'Nimeämätön';
+const groupOf = b => { const r = roadOf(b); return (S.groups && S.groups[r]) || r; };
+const fi = (a, b) => a.localeCompare(b, 'fi');
 const when = ms => new Date(ms).toLocaleString('fi-FI', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
 function dist(a, b) {
   const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
@@ -376,29 +394,39 @@ $('repSend').onclick = () => {
 };
 
 /* ---------- lista ---------- */
-let area = store.get('riento_alue');
+let openGroup = '';
 function renderList() {
   const done = delivered();
-  const left = {};
-  S.boxes.forEach(b => { if (!(b.alue in left)) left[b.alue] = 0; if (!done[b.id]) left[b.alue] += b.maara; });
-  const areas = Object.keys(left).filter(Boolean).sort((x, y) => x.localeCompare(y, 'fi'));
-  if (area && areas.indexOf(area) < 0) area = '';
-  let todo = S.boxes.filter(b => !done[b.id] && (!area || b.alue === area));
-  if (myPos) todo = todo.map(b => Object.assign({ d: dist(myPos, b) }, b)).sort((a, b) => a.d - b.d);
+  const g = {};
+  S.boxes.forEach(b => {
+    const o = g[groupOf(b)] || (g[groupOf(b)] = { total:0, got:0, todo:[] });
+    o.total += b.maara;
+    if (done[b.id]) o.got += b.maara; else o.todo.push(b);
+  });
+  const names = Object.keys(g).sort(fi);
+  const left = names.reduce((a, n) => a + g[n].total - g[n].got, 0);
   let h = '';
-  if (areas.length) h += '<label for="areaSel" style="margin-top:0">Jakoalue</label><select id="areaSel"><option value="">Kaikki alueet</option>' +
-    areas.map(a => '<option value="' + esc(a) + '"' + (a === area ? ' selected' : '') + '>' + esc(a) + (left[a] ? ' (jäljellä ' + left[a] + ')' : ' (valmis)') + '</option>').join('') + '</select>';
   if (!S.boxes.length) h += '<p>Jakopisteitä ei ole vielä tuotu. Ylläpitäjä tuo ne Ylläpito-välilehdeltä.</p>';
-  else if (!todo.length) h += '<h3>' + (area ? 'Tämä alue on jaettu.' : 'Kaikki on jaettu.') + '</h3><p class="muted">Kiitos jakajille.</p>';
-  else {
-    h += '<p class="muted">' + todo.length + ' pistettä ja ' + rientoa(todo.reduce((a, b) => a + b.maara, 0)) + ' jakamatta' + (myPos ? ', lähin ensin.' : '. Salli sijainti, niin lähin näkyy ensin.') + '</p>';
-    h += todo.map(b => '<button class="item" data-id="' + esc(b.id) + '"><span class="dot"></span><span class="grow"><b>' + esc(boxName(b)) + '</b>' +
-      '<span class="muted">' + esc(rientoa(b.maara)) + (b.alue && !area ? ', ' + esc(b.alue) : '') + (b.huom ? ', ' + esc(b.huom) : '') + '</span></span>' +
-      (b.d != null ? '<span class="muted">' + fmtDist(b.d) + '</span>' : '') + '</button>').join('');
-  }
-  h += '<button class="btn alt" id="newBox">Kartalta puuttuu laatikko</button>';
+  else h += '<p class="muted" style="margin-top:0">' + (left ? rientoa(left) + ' jakamatta. Napauta tietä, niin näet sen jakamattomat pisteet.' : 'Kaikki on jaettu. Kiitos jakajille.') + '</p>';
+  h += names.map(n => {
+    const o = g[n], pct = o.total ? Math.round(o.got / o.total * 100) : 100, open = n === openGroup;
+    let body = '';
+    if (open) {
+      let todo = o.todo;
+      if (myPos) todo = todo.map(b => Object.assign({ d: dist(myPos, b) }, b)).sort((a, b) => a.d - b.d);
+      body = '<div class="roadbody">' + (todo.length ? todo.map(b =>
+        '<button class="item" data-id="' + esc(b.id) + '"><span class="dot"></span><span class="grow"><b>' + esc(boxName(b)) + '</b>' +
+        '<span class="muted">' + esc(rientoa(b.maara)) + (b.huom ? ', ' + esc(b.huom) : '') + '</span></span>' +
+        (b.d != null ? '<span class="muted">' + fmtDist(b.d) + '</span>' : '') + '</button>').join('')
+        : '<p class="muted" style="margin:10px 2px 0">Tämä tie on jaettu.</p>') + '</div>';
+    }
+    return '<div class="road"><button class="roadhead" data-g="' + esc(n) + '" aria-expanded="' + open + '">' +
+      '<span class="rname">' + esc(n) + '<small>' + o.got + ' / ' + o.total + ' Rientoa</small></span>' +
+      '<span class="rbar' + (pct === 100 ? ' full' : '') + '"><i style="width:' + pct + '%"></i></span><span class="rpct">' + pct + '\u00a0%</span></button>' + body + '</div>';
+  }).join('');
+  h += '<button class="btn alt" id="newBox" style="margin-top:16px">Kartalta puuttuu laatikko</button>';
   $('list').innerHTML = h;
-  if ($('areaSel')) $('areaSel').onchange = e => { area = e.target.value; store.set('riento_alue', area); renderList(); };
+  $('list').querySelectorAll('.roadhead').forEach(el => el.onclick = () => { openGroup = openGroup === el.dataset.g ? '' : el.dataset.g; renderList(); });
   $('list').querySelectorAll('.item').forEach(el => el.onclick = () => {
     const b = S.boxes.find(x => String(x.id) === el.dataset.id);
     show('map'); map.setView([b.lat, b.lng], Math.max(map.getZoom(), 17)); openSheet(b.id);
@@ -422,6 +450,7 @@ function renderBoard() {
 }
 
 /* ---------- ylläpito ---------- */
+const mergeSel = new Set();
 function renderAdmin() {
   const el = $('admin');
   if (!pin) {
@@ -465,6 +494,22 @@ function renderAdmin() {
   }).join('');
   h += '<p class="muted">Hyväksyminen päivittää laatikon sijainnin tai määrän, poistaa laatikon jaosta tai lisää uuden laatikon.</p>';
 
+  // teiden yhdistäminen
+  const roads = {};
+  S.boxes.forEach(b => roads[roadOf(b)] = (roads[roadOf(b)] || 0) + 1);
+  const grp = S.groups || {};
+  const merged = {};
+  Object.keys(grp).forEach(r => (merged[grp[r]] = merged[grp[r]] || []).push(r));
+  h += '<h3>Teiden yhdistäminen</h3><p class="muted">Jakamatta-listalla on rivi jokaiselle tielle. Yhdistä lyhyet tiet samalle riville tai anna tielle lyhyempi nimi. Pisteiden omat nimet eivät muutu.</p>';
+  Object.keys(merged).sort(fi).forEach(m => {
+    h += '<div class="item"><span class="grow"><b>' + esc(m) + '</b><span class="muted">' + esc(merged[m].sort(fi).join(', ')) + '</span></span>' +
+      '<button class="who" style="color:var(--spruce);border-color:var(--spruce)" data-split="' + esc(m) + '">Pura</button></div>';
+  });
+  h += Object.keys(roads).sort(fi).filter(r => !grp[r]).map(r =>
+    '<label class="check"><input type="checkbox" data-road="' + esc(r) + '"' + (mergeSel.has(r) ? ' checked' : '') + '> ' + esc(r) + ' <span class="muted">(' + roads[r] + ')</span></label>').join('');
+  h += '<label for="mergeName">Rivin nimi listalla</label><input type="text" id="mergeName" maxlength="80" placeholder="esim. Susivuorentie ja Autiontie">' +
+    '<button class="btn alt" id="mergeGo">Yhdistä valitut</button>';
+
   h += '<h3>Jakopisteet</h3><p class="muted">Kartalla on ' + S.boxes.length + ' jakopistettä, ' + S.boxes.reduce((a, b) => a + b.laatikoita, 0) + ' laatikkoa ja ' +
     S.boxes.reduce((a, b) => a + b.maara, 0) + ' Rientoa. Yksittäistä pistettä muokataan napauttamalla sitä kartalla.</p>' +
     '<label for="kml">Tuo pisteet My Maps -tiedostosta (KMZ tai KML)</label><input type="file" id="kml" accept=".kmz,.kml">' +
@@ -483,6 +528,22 @@ function renderAdmin() {
   el.querySelectorAll('[data-act]').forEach(b => b.onclick = () => run(async () => { await api('adminActivateRound', { pin, id:b.dataset.act }); toast('Kierros avattu uudelleen'); }));
   el.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => run(async () => { await api('adminResolve', { pin, id:b.dataset.ok, apply:true }); toast('Muutos hyväksytty'); }));
   el.querySelectorAll('[data-no]').forEach(b => b.onclick = () => run(async () => { await api('adminResolve', { pin, id:b.dataset.no, apply:false }); toast('Ilmoitus käsitelty'); }));
+  el.querySelectorAll('[data-road]').forEach(c => c.onchange = () => { c.checked ? mergeSel.add(c.dataset.road) : mergeSel.delete(c.dataset.road); });
+  el.querySelectorAll('[data-split]').forEach(b => b.onclick = () => run(async () => {
+    const groups = Object.assign({}, S.groups);
+    Object.keys(groups).forEach(r => { if (groups[r] === b.dataset.split) delete groups[r]; });
+    await api('adminSetGroups', { pin, groups }); toast('Yhdistys purettu'); renderAdmin();
+  }));
+  $('mergeGo').onclick = () => run(async () => {
+    const sel = Array.from(mergeSel).filter(r => roads[r]).sort(fi);
+    if (!sel.length) throw new Error('Valitse ensin yhdistettävät tiet.');
+    const name = $('mergeName').value.trim() || (sel.length > 1 ? sel.slice(0, -1).join(', ') + ' ja ' + sel[sel.length - 1] : '');
+    if (!name) throw new Error('Kirjoita rivin nimi.');
+    const groups = Object.assign({}, S.groups);
+    sel.forEach(r => groups[r] = name);
+    mergeSel.clear();
+    await api('adminSetGroups', { pin, groups }); toast('Tiet yhdistetty'); renderAdmin();
+  });
   $('kmlGo').onclick = () => run(async () => {
     const f = $('kml').files[0];
     if (!f) throw new Error('Valitse ensin KMZ- tai KML-tiedosto.');
