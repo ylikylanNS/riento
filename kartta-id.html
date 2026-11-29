@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Riento-jako: pisteiden id-numerot</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+html,body{height:100%;margin:0;font-family:system-ui,sans-serif}
+#map{position:absolute;inset:0}
+.id{width:30px;height:30px;border-radius:50%;background:#14342b;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);
+  display:grid;place-items:center;font-weight:700;font-size:14px}
+.box{position:absolute;z-index:1000;top:10px;left:50px;right:10px;max-width:380px;background:#fff;border-radius:10px;padding:8px 12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:15px}
+.box input{font:inherit;width:70px;padding:4px 6px;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="box">75 jakopistettä. Tienimet näkyvät, kun lähennät. <label>Etsi id<input id="q" type="number" min="1" max="75"></label></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const PTS = [[1, 63.2308531, 23.0871526], [2, 63.2258731, 23.0621652], [3, 63.2249439, 23.0585337], [4, 63.2320172, 23.0625612], [5, 63.2281135, 23.0630045], [6, 63.2335756, 23.0619406], [7, 63.2247348, 23.119774], [8, 63.2239944, 23.1209764], [9, 63.2198579, 23.1204115], [10, 63.2129882, 23.1305689], [11, 63.2129607, 23.1322494], [12, 63.225971, 23.1179825], [13, 63.2187917, 23.141123], [14, 63.2205911, 23.1388338], [15, 63.2174094, 23.1426338], [16, 63.2226669, 23.1484015], [17, 63.2197357, 23.1505234], [18, 63.2140022, 23.1420379], [19, 63.2247332, 23.135467], [20, 63.2133431, 23.1406646], [21, 63.2217564, 23.1481154], [22, 63.2167931, 23.1448608], [23, 63.2197454, 23.1498904], [24, 63.2240758, 23.1504234], [25, 63.2253322, 23.1497138], [26, 63.2424201, 23.0549386], [27, 63.2291212, 23.1139573], [28, 63.2291713, 23.112661], [29, 63.2322749, 23.0922502], [30, 63.2449343, 23.0549317], [31, 63.2284074, 23.1264568], [32, 63.2467451, 23.0506959], [33, 63.2375744, 23.0726596], [34, 63.2365929, 23.0755286], [35, 63.2353935, 23.079824], [36, 63.2349062, 23.0816962], [37, 63.2336069, 23.0869201], [38, 63.2329355, 23.0885146], [39, 63.2330036, 23.0988278], [40, 63.2279322, 23.1158319], [41, 63.2308039, 23.110853], [42, 63.232934, 23.1030745], [43, 63.2120848, 23.1372676], [44, 63.2090412, 23.1386066], [45, 63.2070732, 23.1415795], [46, 63.205491, 23.1419384], [47, 63.2268946, 23.1299635], [48, 63.229653, 23.1275006], [49, 63.2231818, 23.1341617], [50, 63.2303447, 23.1269703], [51, 63.2463958, 23.13168], [52, 63.2347683, 23.1382506], [53, 63.2344832, 23.1384437], [54, 63.2331362, 23.1102812], [55, 63.2353353, 23.1087442], [56, 63.2350447, 23.1133845], [57, 63.2337819, 23.1141935], [58, 63.1987521, 23.1600844], [59, 63.2105956, 23.1401168], [60, 63.2068897, 23.1434487], [61, 63.1975918, 23.1545684], [62, 63.1933095, 23.1608851], [63, 63.1874495, 23.1748384], [64, 63.2138431, 23.1453702], [65, 63.2042269, 23.1985438], [66, 63.2061486, 23.194383], [67, 63.2063748, 23.1821134], [68, 63.2092967, 23.167131], [69, 63.1960999, 23.2162914], [70, 63.210119, 23.1629037], [71, 63.2112003, 23.1599711], [72, 63.2122112, 23.1596861], [73, 63.2122642, 23.1568645], [74, 63.2126302, 23.1535347], [75, 63.2123687, 23.1501342]];
+const map = L.map('map');
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(map);
+const markers = {};
+PTS.forEach(([id, lat, lng]) => {
+  const icon = L.divIcon({ className:'', html:'<div class="id">' + id + '</div>', iconSize:[30,30], iconAnchor:[15,15] });
+  markers[id] = L.marker([lat, lng], { icon, title:'id ' + id }).addTo(map)
+    .bindPopup('<b>id ' + id + '</b><br>' + lat + ', ' + lng + '<br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + lat + ',' + lng + '">Avaa Google Mapsissa</a>');
+});
+map.fitBounds(PTS.map(p => [p[1], p[2]]), { padding:[30,30] });
+document.getElementById('q').addEventListener('input', e => {
+  const m = markers[e.target.value];
+  if (m) { map.setView(m.getLatLng(), 17); m.openPopup(); }
+});
+</script>
+</body>
+</html>
